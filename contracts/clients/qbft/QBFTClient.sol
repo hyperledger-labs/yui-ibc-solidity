@@ -177,6 +177,7 @@ contract QBFTClient is ILightClient, ILightClientErrors {
 
     /**
      * @dev getLatestInfo returns the latest height, timestamp and status of the client corresponding to `clientId`.
+     *      The timestamp is nanoseconds since unix epoch.
      */
     function getLatestInfo(string calldata clientId)
         public
@@ -184,7 +185,8 @@ contract QBFTClient is ILightClient, ILightClientErrors {
         returns (Height.Data memory latestHeight, uint64 latestTimestamp, ClientStatus status)
     {
         latestHeight = getLatestHeight(clientId);
-        latestTimestamp = consensusStates[clientId][latestHeight.toUint128()].timestamp;
+        // ConsensState.timestamp is seconds since unix epoch, so need to convert it to nanoseconds
+        latestTimestamp = consensusStates[clientId][latestHeight.toUint128()].timestamp * 1e9;
         status = ILightClient.ClientStatus.Active;
     }
 
