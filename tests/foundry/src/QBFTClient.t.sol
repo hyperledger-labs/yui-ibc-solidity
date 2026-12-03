@@ -59,11 +59,7 @@ contract QBFTClientTest is Test {
         assertEq(latestHeight.revision_number, 0);
         assertEq(latestHeight.revision_height, 100);
         assertEq(latestTimestamp, CONSENSUS_TIMESTAMP_SECS * 1e9);
-        assertEq(uint8(status), uint8(ILightClient.ClientStatus.Active));
-    }
-
-    function testGetLatestInfoTimestampMatchesGetTimestampAtHeight() public view {
-        (Height.Data memory latestHeight, uint64 latestTimestamp,) = client.getLatestInfo(CLIENT_ID);
         assertEq(latestTimestamp, client.getTimestampAtHeight(CLIENT_ID, latestHeight));
+        assertEq(uint8(status), uint8(ILightClient.ClientStatus.Active));
     }
 }
