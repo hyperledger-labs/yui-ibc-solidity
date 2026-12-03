@@ -114,13 +114,17 @@ contract LocalhostClient is ILightClient, ILightClientErrors {
         return ClientStatus.Active;
     }
 
+    /**
+     * @dev getLatestInfo returns the current block height, the current block timestamp, and the status of the client.
+     *      The timestamp is nanoseconds since unix epoch.
+     */
     function getLatestInfo(string calldata clientId)
         public
         view
         returns (Height.Data memory latestHeight, uint64 latestTimestamp, ClientStatus status)
     {
         latestHeight = getLatestHeight(clientId);
-        latestTimestamp = uint64(block.timestamp);
+        latestTimestamp = uint64(block.timestamp) * 1e9;
         status = ILightClient.ClientStatus.Active;
     }
 

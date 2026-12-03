@@ -69,6 +69,7 @@ interface ILightClient {
 
     /**
      * @dev getLatestInfo returns the latest height, the latest timestamp, and the status of the client corresponding to `clientId`.
+     *      The timestamp is nanoseconds since unix epoch.
      */
     function getLatestInfo(string calldata clientId)
         external
