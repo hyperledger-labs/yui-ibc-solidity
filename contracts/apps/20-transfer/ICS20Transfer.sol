@@ -210,11 +210,9 @@ contract ICS20Transfer is IBCAppBase, IICS20Errors {
         ) {
             // sender chain is not the source, unescrow tokens
             bytes memory unprefixedDenom = ICS20Lib.slice(denom, denomPrefix.length, denom.length - denomPrefix.length);
-            if (
-                _transferVoucherFrom(
+            if (_transferVoucherFrom(
                     getVoucherEscrow(packet.destinationChannel), receiver, string(unprefixedDenom), data.amount
-                )
-            ) {
+                )) {
                 return ICS20Lib.SUCCESSFUL_ACKNOWLEDGEMENT_JSON;
             } else {
                 return ICS20Lib.FAILED_ACKNOWLEDGEMENT_JSON;
@@ -229,7 +227,9 @@ contract ICS20Transfer is IBCAppBase, IICS20Errors {
         } else {
             _mintVoucher(
                 receiver,
-                string(abi.encodePacked(ICS20Lib.denomPrefix(packet.destinationPort, packet.destinationChannel), denom)),
+                string(
+                    abi.encodePacked(ICS20Lib.denomPrefix(packet.destinationPort, packet.destinationChannel), denom)
+                ),
                 data.amount
             );
             return ICS20Lib.SUCCESSFUL_ACKNOWLEDGEMENT_JSON;

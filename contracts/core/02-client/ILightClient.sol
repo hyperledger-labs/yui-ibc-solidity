@@ -52,10 +52,7 @@ interface ILightClient {
      * @dev getTimestampAtHeight returns the timestamp of the consensus state at the given height.
      *      The timestamp is nanoseconds since unix epoch.
      */
-    function getTimestampAtHeight(string calldata clientId, Height.Data calldata height)
-        external
-        view
-        returns (uint64);
+    function getTimestampAtHeight(string calldata clientId, Height.Data calldata height) external view returns (uint64);
 
     /**
      * @dev getLatestHeight returns the latest height of the client state corresponding to `clientId`.
@@ -69,6 +66,7 @@ interface ILightClient {
 
     /**
      * @dev getLatestInfo returns the latest height, the latest timestamp, and the status of the client corresponding to `clientId`.
+     *      The timestamp is nanoseconds since unix epoch.
      */
     function getLatestInfo(string calldata clientId)
         external

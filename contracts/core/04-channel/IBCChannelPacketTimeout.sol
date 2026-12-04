@@ -37,16 +37,19 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
         if (msg_.packet.timeoutHeight.isZero() || msg_.proofHeight.lt(msg_.packet.timeoutHeight)) {
             if (
                 msg_.packet.timeoutTimestamp == 0
-                    || client.getTimestampAtHeight(connection.client_id, msg_.proofHeight) < msg_.packet.timeoutTimestamp
+                    || client.getTimestampAtHeight(connection.client_id, msg_.proofHeight)
+                        < msg_.packet.timeoutTimestamp
             ) {
                 revert IBCChannelTimeoutNotReached();
             }
         }
 
         {
-            bytes32 commitment = getCommitments()[IBCCommitment.packetCommitmentKeyCalldata(
-                msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
-            )];
+            bytes32 commitment = getCommitments()[
+                IBCCommitment.packetCommitmentKeyCalldata(
+                    msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
+                )
+            ];
             // NOTE: if false, this indicates that the timeoutPacket already been executed
             if (commitment == bytes32(0)) {
                 revert IBCChannelPacketCommitmentNotFound(
@@ -124,23 +127,23 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
             revert IBCChannelUnknownChannelOrder(channel.ordering);
         }
 
-        delete getCommitments()[IBCCommitment.packetCommitmentKeyCalldata(
-            msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
-        )];
+        delete getCommitments()[
+            IBCCommitment.packetCommitmentKeyCalldata(
+                msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
+            )
+        ];
 
         if (channel.state == Channel.State.STATE_FLUSHING) {
             Timeout.Data memory timeout = channelStorage.counterpartyUpgradeTimeout;
             if (!timeout.height.isZero() || timeout.timestamp != 0) {
                 if (
-                    !timeout.height.isZero() && hostHeight().gte(timeout.height)
-                        || timeout.timestamp != 0 && hostTimestamp() >= timeout.timestamp
+                    !timeout.height.isZero() && hostHeight().gte(timeout.height) || timeout.timestamp != 0
+                        && hostTimestamp() >= timeout.timestamp
                 ) {
                     restoreChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel, UpgradeHandshakeError.Timeout);
-                } else if (
-                    canTransitionToFlushComplete(
+                } else if (canTransitionToFlushComplete(
                         channel.ordering, msg_.packet.sourcePort, msg_.packet.sourceChannel, channel.upgrade_sequence
-                    )
-                ) {
+                    )) {
                     channel.state = Channel.State.STATE_FLUSHCOMPLETE;
                     updateChannelCommitment(msg_.packet.sourcePort, msg_.packet.sourceChannel, channel);
                 }
@@ -157,9 +160,8 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
             updateChannelCommitment(msg_.packet.sourcePort, msg_.packet.sourceChannel, channel);
         }
 
-        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel).onTimeoutPacket(
-            msg_.packet, _msgSender()
-        );
+        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel)
+            .onTimeoutPacket(msg_.packet, _msgSender());
         emit TimeoutPacket(msg_.packet);
     }
 
@@ -180,9 +182,11 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
         ConnectionEnd.Data storage connection = getConnectionStorage()[channel.connection_hops[0]].connection;
         ILightClient client = ILightClient(getClientStorage()[connection.client_id].clientImpl);
         {
-            bytes32 commitment = getCommitments()[IBCCommitment.packetCommitmentKeyCalldata(
-                msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
-            )];
+            bytes32 commitment = getCommitments()[
+                IBCCommitment.packetCommitmentKeyCalldata(
+                    msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
+                )
+            ];
             // NOTE: if false, this indicates that the timeoutPacket already been executed
             if (commitment == bytes32(0)) {
                 revert IBCChannelPacketCommitmentNotFound(
@@ -211,8 +215,7 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
                 state: Channel.State.STATE_CLOSED,
                 ordering: channel.ordering,
                 counterparty: ChannelCounterparty.Data({
-                    port_id: msg_.packet.sourcePort,
-                    channel_id: msg_.packet.sourceChannel
+                    port_id: msg_.packet.sourcePort, channel_id: msg_.packet.sourceChannel
                 }),
                 connection_hops: IBCChannelLib.buildConnectionHops(connection.counterparty.connection_id),
                 version: channel.version,
@@ -295,13 +298,14 @@ contract IBCChannelPacketTimeout is IBCChannelUpgradeBase, IIBCChannelPacketTime
             revert IBCChannelUnknownChannelOrder(channel.ordering);
         }
 
-        delete getCommitments()[IBCCommitment.packetCommitmentKeyCalldata(
-            msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
-        )];
+        delete getCommitments()[
+            IBCCommitment.packetCommitmentKeyCalldata(
+                msg_.packet.sourcePort, msg_.packet.sourceChannel, msg_.packet.sequence
+            )
+        ];
 
-        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel).onTimeoutPacket(
-            msg_.packet, _msgSender()
-        );
+        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel)
+            .onTimeoutPacket(msg_.packet, _msgSender());
         emit TimeoutOnClose(msg_.packet);
     }
 
