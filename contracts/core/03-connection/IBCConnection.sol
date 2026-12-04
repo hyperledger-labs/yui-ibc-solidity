@@ -230,18 +230,17 @@ abstract contract IBCConnection is IBCHost, IBCSelfStateValidator, IIBCConnectio
         bytes memory clientStateBytes
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                0,
-                0,
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                path,
-                clientStateBytes
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    0,
+                    0,
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    path,
+                    clientStateBytes
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }
@@ -256,20 +255,21 @@ abstract contract IBCConnection is IBCHost, IBCSelfStateValidator, IIBCConnectio
         bytes memory consensusStateBytes
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                0,
-                0,
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                IBCCommitment.consensusStatePath(
-                    connection.counterparty.client_id, consensusHeight.revision_number, consensusHeight.revision_height
-                ),
-                consensusStateBytes
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    0,
+                    0,
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    IBCCommitment.consensusStatePath(
+                        connection.counterparty.client_id,
+                        consensusHeight.revision_number,
+                        consensusHeight.revision_height
+                    ),
+                    consensusStateBytes
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }
@@ -292,18 +292,17 @@ abstract contract IBCConnection is IBCHost, IBCSelfStateValidator, IIBCConnectio
         ConnectionEnd.Data memory counterpartyConnection
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                0,
-                0,
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                IBCCommitment.connectionPath(counterpartyConnectionId),
-                ConnectionEnd.encode(counterpartyConnection)
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    0,
+                    0,
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    IBCCommitment.connectionPath(counterpartyConnectionId),
+                    ConnectionEnd.encode(counterpartyConnection)
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }

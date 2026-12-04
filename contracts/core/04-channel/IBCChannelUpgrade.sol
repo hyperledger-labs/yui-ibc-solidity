@@ -126,7 +126,7 @@ abstract contract IBCChannelUpgradeCommon is IBCChannelUpgradeBase {
         // to be compatible so that the upgrade handshake can proceed
 
         ConnectionEnd.Data storage proposedConnection =
-            getConnectionStorage()[proposedUpgradeFields.connection_hops[0]].connection;
+        getConnectionStorage()[proposedUpgradeFields.connection_hops[0]].connection;
         if (proposedConnection.state != ConnectionEnd.State.STATE_OPEN) {
             return false;
         }
@@ -153,11 +153,10 @@ abstract contract IBCChannelUpgradeCommon is IBCChannelUpgradeBase {
         bytes memory value
     ) internal {
         // slither-disable-start reentrancy-no-eth
-        if (
-            ILightClient(getClientStorage()[connection.client_id].clientImpl).verifyMembership(
-                connection.client_id, height, 0, 0, proof, connection.counterparty.prefix.key_prefix, path, value
-            )
-        ) {
+        if (ILightClient(getClientStorage()[connection.client_id].clientImpl)
+                .verifyMembership(
+                    connection.client_id, height, 0, 0, proof, connection.counterparty.prefix.key_prefix, path, value
+                )) {
             return;
         }
         // slither-disable-end reentrancy-no-eth
@@ -446,7 +445,8 @@ contract IBCChannelUpgradeInitTryAck is
         // as that will happen on the onChanUpgradeOpen callback
         try module.onChanUpgradeAck(
             msg_.portId, msg_.channelId, channel.upgrade_sequence, msg_.counterpartyUpgrade.fields.version
-        ) {} catch {
+        ) {}
+        catch {
             restoreChannel(msg_.portId, msg_.channelId, UpgradeHandshakeError.AckCallbackFailed);
             return false;
         }
@@ -492,17 +492,15 @@ contract IBCChannelUpgradeInitTryAck is
         // proposedConnection must exist and be in OPEN state for
         // channel upgrade to be accepted
         ConnectionEnd.Data storage proposedConnection =
-            getConnectionStorage()[proposedUpgradeFields.connection_hops[0]].connection;
+        getConnectionStorage()[proposedUpgradeFields.connection_hops[0]].connection;
         if (proposedConnection.state != ConnectionEnd.State.STATE_OPEN) {
             revert IBCConnectionUnexpectedConnectionState(proposedConnection.state);
         }
 
         // new order must be supported by the new connection
-        if (
-            !IBCConnectionLib.isSupported(
+        if (!IBCConnectionLib.isSupported(
                 proposedConnection.versions, IBCChannelLib.toString(proposedUpgradeFields.ordering)
-            )
-        ) {
+            )) {
             revert IBCConnectionIBCVersionNotSupported();
         }
 
@@ -532,12 +530,8 @@ contract IBCChannelUpgradeInitTryAck is
         string calldata channelId
     ) private {
         Timeout.Data memory upgradeTimeout = module.getUpgradeTimeout(portId, channelId);
-        if (
-            !(
-                upgradeTimeout.height.revision_number > 0 || upgradeTimeout.height.revision_height > 0
-                    || upgradeTimeout.timestamp > 0
-            )
-        ) {
+        if (!(upgradeTimeout.height.revision_number > 0 || upgradeTimeout.height.revision_height > 0
+                    || upgradeTimeout.timestamp > 0)) {
             revert IBCChannelUpgradeInvalidTimeout();
         }
         channel.state = Channel.State.STATE_FLUSHING;
@@ -615,9 +609,8 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
                 && msg_.counterpartyChannelState == Channel.State.STATE_FLUSHCOMPLETE
         ) {
             openUpgradeHandshake(msg_.portId, msg_.channelId);
-            lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId).onChanUpgradeOpen(
-                msg_.portId, msg_.channelId, channel.upgrade_sequence
-            );
+            lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId)
+                .onChanUpgradeOpen(msg_.portId, msg_.channelId, channel.upgrade_sequence);
         }
         return true;
     }
@@ -641,7 +634,7 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
             Upgrade.Data storage upgrade = channelStorage.upgrade;
             // get the counterparty's connection hops for the proposed upgrade connection
             ConnectionEnd.Data storage proposedConnection =
-                getConnectionStorage()[upgrade.fields.connection_hops[0]].connection;
+            getConnectionStorage()[upgrade.fields.connection_hops[0]].connection;
             // The counterparty upgrade sequence must be greater than or equal to
             // the channel upgrade sequence. It should normally be equivalent, but
             // in the unlikely case that a new upgrade is initiated after it reopens,
@@ -685,9 +678,8 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
 
         // open callback must not return error since counterparty successfully upgraded
         // make application state changes based on new channel parameters
-        lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId).onChanUpgradeOpen(
-            msg_.portId, msg_.channelId, channel.upgrade_sequence
-        );
+        lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId)
+            .onChanUpgradeOpen(msg_.portId, msg_.channelId, channel.upgrade_sequence);
     }
 
     /**
@@ -707,9 +699,9 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
         // otherwise, we can only cancel if the counterparty wrote an
         // error receipt during the upgrade handshake
         if (
-            lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId).isAuthorizedUpgrader(
-                msg_.portId, msg_.channelId, _msgSender()
-            ) && channel.state != Channel.State.STATE_FLUSHCOMPLETE
+            lookupUpgradableModuleUnchecked(msg_.portId, msg_.channelId)
+                    .isAuthorizedUpgrader(msg_.portId, msg_.channelId, _msgSender())
+                && channel.state != Channel.State.STATE_FLUSHCOMPLETE
         ) {
             return restoreChannel(msg_.portId, msg_.channelId, UpgradeHandshakeError.Cancel);
         }
@@ -777,9 +769,8 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
         ConnectionEnd.Data storage connection = getConnectionStorage()[channel.connection_hops[0]].connection;
         if (
             upgrade.timeout.timestamp != 0
-                && ILightClient(getClientStorage()[connection.client_id].clientImpl).getTimestampAtHeight(
-                    connection.client_id, msg_.proofHeight
-                ) < upgrade.timeout.timestamp
+                && ILightClient(getClientStorage()[connection.client_id].clientImpl)
+                        .getTimestampAtHeight(connection.client_id, msg_.proofHeight) < upgrade.timeout.timestamp
         ) {
             revert IBCChannelUpgradeTimeoutTimestampNotReached();
         }
@@ -794,7 +785,7 @@ contract IBCChannelUpgradeConfirmOpenTimeoutCancel is
         if (msg_.counterpartyChannel.state == Channel.State.STATE_OPEN) {
             // counterparty should have upgraded to `upgrade` parameters
             ConnectionEnd.Data storage proposedConnection =
-                getConnectionStorage()[upgrade.fields.connection_hops[0]].connection;
+            getConnectionStorage()[upgrade.fields.connection_hops[0]].connection;
             // check that the channel did not upgrade successfully
             require(msg_.counterpartyChannel.connection_hops.length == 1);
             if (
