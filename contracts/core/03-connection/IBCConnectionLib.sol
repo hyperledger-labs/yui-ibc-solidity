@@ -50,11 +50,7 @@ library IBCConnectionLib {
         return verifyProposedVersion(supportedVersion, version);
     }
 
-    function isSupported(Version.Data[] storage supportedVersions, string memory feature)
-        internal
-        view
-        returns (bool)
-    {
+    function isSupported(Version.Data[] storage supportedVersions, string memory feature) internal view returns (bool) {
         for (uint256 i = 0; i < supportedVersions.length; i++) {
             if (verifySupportedFeature(supportedVersions[i], feature)) {
                 return true;

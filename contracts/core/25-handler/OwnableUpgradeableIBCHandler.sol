@@ -4,9 +4,7 @@ pragma solidity ^0.8.20;
 import {ILightClient} from "../02-client/ILightClient.sol";
 import {IIBCClient} from "../02-client/IIBCClient.sol";
 import {IIBCConnection} from "../03-connection/IIBCConnection.sol";
-import {
-    IIBCChannelHandshake, IIBCChannelPacketSendRecv, IIBCChannelPacketTimeout
-} from "../04-channel/IIBCChannel.sol";
+import {IIBCChannelHandshake, IIBCChannelPacketSendRecv, IIBCChannelPacketTimeout} from "../04-channel/IIBCChannel.sol";
 import {
     IIBCChannelUpgradeInitTryAck,
     IIBCChannelUpgradeConfirmOpenTimeoutCancel

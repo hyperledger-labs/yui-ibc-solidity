@@ -92,15 +92,15 @@ contract IBCChannelPacketSendRecv is
         uint64 packetSequence = channelStorage.nextSequenceSend;
         channelStorage.nextSequenceSend = packetSequence + 1;
         getCommitments()[IBCCommitment.packetCommitmentKeyCalldata(sourcePort, sourceChannel, packetSequence)] =
-        keccak256(
-            abi.encodePacked(
-                sha256(
-                    abi.encodePacked(
-                        timeoutTimestamp, timeoutHeight.revision_number, timeoutHeight.revision_height, sha256(data)
+            keccak256(
+                abi.encodePacked(
+                    sha256(
+                        abi.encodePacked(
+                            timeoutTimestamp, timeoutHeight.revision_number, timeoutHeight.revision_height, sha256(data)
+                        )
                     )
                 )
-            )
-        );
+            );
         emit SendPacket(packetSequence, sourcePort, sourceChannel, timeoutHeight, timeoutTimestamp, data);
         return packetSequence;
     }
@@ -207,16 +207,19 @@ contract IBCChannelPacketSendRecv is
                 );
             }
             channelStorage.nextSequenceRecv++;
-            getCommitments()[IBCCommitment.nextSequenceRecvCommitmentKeyCalldata(
-                msg_.packet.destinationPort, msg_.packet.destinationChannel
-            )] = keccak256(IBCChannelLib.uint64ToBigEndianBytes(channelStorage.nextSequenceRecv));
+            getCommitments()[
+                IBCCommitment.nextSequenceRecvCommitmentKeyCalldata(
+                    msg_.packet.destinationPort, msg_.packet.destinationChannel
+                )
+            ] = keccak256(IBCChannelLib.uint64ToBigEndianBytes(channelStorage.nextSequenceRecv));
         } else {
             revert IBCChannelUnknownChannelOrder(channel.ordering);
         }
         emit RecvPacket(msg_.packet);
         bytes memory acknowledgement = lookupModuleByChannel(
-            msg_.packet.destinationPort, msg_.packet.destinationChannel
-        ).onRecvPacket(msg_.packet, _msgSender());
+                msg_.packet.destinationPort, msg_.packet.destinationChannel
+            )
+            .onRecvPacket(msg_.packet, _msgSender());
         if (acknowledgement.length > 0) {
             _writeAcknowledgement(
                 msg_.packet.destinationPort, msg_.packet.destinationChannel, msg_.packet.sequence, acknowledgement
@@ -309,15 +312,13 @@ contract IBCChannelPacketSendRecv is
             Timeout.Data memory timeout = channelStorage.counterpartyUpgradeTimeout;
             if (!timeout.height.isZero() || timeout.timestamp != 0) {
                 if (
-                    !timeout.height.isZero() && hostHeight().gte(timeout.height)
-                        || timeout.timestamp != 0 && hostTimestamp() >= timeout.timestamp
+                    !timeout.height.isZero() && hostHeight().gte(timeout.height) || timeout.timestamp != 0
+                        && hostTimestamp() >= timeout.timestamp
                 ) {
                     restoreChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel, UpgradeHandshakeError.Timeout);
-                } else if (
-                    canTransitionToFlushComplete(
+                } else if (canTransitionToFlushComplete(
                         channel.ordering, msg_.packet.sourcePort, msg_.packet.sourceChannel, channel.upgrade_sequence
-                    )
-                ) {
+                    )) {
                     channel.state = Channel.State.STATE_FLUSHCOMPLETE;
                     updateChannelCommitment(msg_.packet.sourcePort, msg_.packet.sourceChannel, channel);
                 }
@@ -325,9 +326,8 @@ contract IBCChannelPacketSendRecv is
         }
 
         emit AcknowledgePacket(msg_.packet, msg_.acknowledgement);
-        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel).onAcknowledgementPacket(
-            msg_.packet, msg_.acknowledgement, _msgSender()
-        );
+        lookupModuleByChannel(msg_.packet.sourcePort, msg_.packet.sourceChannel)
+            .onAcknowledgementPacket(msg_.packet, msg_.acknowledgement, _msgSender());
     }
 
     // --------- Private Functions --------- //
@@ -369,18 +369,17 @@ contract IBCChannelPacketSendRecv is
         bytes32 commitment
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                connection.delay_period,
-                calcBlockDelay(connection.delay_period),
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                path,
-                abi.encodePacked(commitment)
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    connection.delay_period,
+                    calcBlockDelay(connection.delay_period),
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    path,
+                    abi.encodePacked(commitment)
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }
@@ -395,18 +394,17 @@ contract IBCChannelPacketSendRecv is
         bytes32 acknowledgementCommitment
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                connection.delay_period,
-                calcBlockDelay(connection.delay_period),
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                path,
-                abi.encodePacked(acknowledgementCommitment)
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    connection.delay_period,
+                    calcBlockDelay(connection.delay_period),
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    path,
+                    abi.encodePacked(acknowledgementCommitment)
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }

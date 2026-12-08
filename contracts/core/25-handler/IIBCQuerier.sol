@@ -20,10 +20,7 @@ interface IIBCQuerier {
 
     function getIBCModuleByPort(string calldata portId) external view returns (IIBCModuleInitializer);
 
-    function getIBCModuleByChannel(string calldata portId, string calldata channelId)
-        external
-        view
-        returns (IIBCModule);
+    function getIBCModuleByChannel(string calldata portId, string calldata channelId) external view returns (IIBCModule);
 
     function getClientByType(string calldata clientType) external view returns (address);
 

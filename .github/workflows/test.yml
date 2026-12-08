@@ -24,10 +24,7 @@ jobs:
     - name: Install Foundry
       uses: foundry-rs/foundry-toolchain@v1
       with:
-        # Pinned because the formatter changed in v1.4.0: `forge fmt --check` (in `make lint`)
-        # fails on the current formatting with newer releases. Unpin after reformatting the
-        # contracts with a current release.
-        version: v1.3.6
+        version: stable
 
     - name: Show forge version
       run: forge --version
@@ -94,8 +91,7 @@ jobs:
     - name: Install Foundry
       uses: foundry-rs/foundry-toolchain@v1
       with:
-        # Keep in sync with the Foundry version in the contract-test job.
-        version: v1.3.6
+        version: stable
 
     - name: Resolve dependencies
       run: npm install
