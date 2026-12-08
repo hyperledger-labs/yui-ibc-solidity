@@ -31,8 +31,9 @@ contract IBCClient is IBCHost, IIBCClient, IIBCClientErrors {
         // update commitments
         mapping(bytes32 => bytes32) storage commitments = getCommitments();
         commitments[IBCCommitment.clientStateCommitmentKey(clientId)] = keccak256(msg_.protoClientState);
-        commitments[IBCCommitment.consensusStateCommitmentKey(clientId, height.revision_number, height.revision_height)]
-        = keccak256(msg_.protoConsensusState);
+        commitments[
+            IBCCommitment.consensusStateCommitmentKey(clientId, height.revision_number, height.revision_height)
+        ] = keccak256(msg_.protoConsensusState);
         emit GeneratedClientIdentifier(clientId);
         return clientId;
     }

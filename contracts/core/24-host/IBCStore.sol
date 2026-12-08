@@ -10,7 +10,8 @@ abstract contract IBCStore {
         0x1ee222554989dda120e26ecacf756fe1235cd8d726706b57517715dde4f0c900;
 
     // keccak256(abi.encode(uint256(keccak256("ibc.host")) - 1)) & ~bytes32(uint256(0xff))
-    bytes32 internal constant HOST_STORAGE_LOCATION = 0x74277c96171a830beeb656543654929b9b37cec88976b4c31924799951550500;
+    bytes32 internal constant HOST_STORAGE_LOCATION =
+        0x74277c96171a830beeb656543654929b9b37cec88976b4c31924799951550500;
 
     // keccak256(abi.encode(uint256(keccak256("ibc.client")) - 1)) & ~bytes32(uint256(0xff))
     bytes32 internal constant CLIENT_STORAGE_LOCATION =

@@ -27,12 +27,9 @@ contract IBCModuleManager is Context, IBCHost, IIBCModuleManager {
         if (!ERC165Checker.supportsERC165(module)) {
             revert IBCHostModuleDoesNotSupportERC165();
         }
-        if (
-            !(
-                ERC165Checker.supportsERC165InterfaceUnchecked(module, type(IIBCModule).interfaceId)
-                    || ERC165Checker.supportsERC165InterfaceUnchecked(module, type(IIBCModuleInitializer).interfaceId)
-            )
-        ) {
+        if (!(ERC165Checker.supportsERC165InterfaceUnchecked(module, type(IIBCModule).interfaceId)
+                    || ERC165Checker.supportsERC165InterfaceUnchecked(module, type(IIBCModuleInitializer).interfaceId)))
+        {
             revert IBCHostModuleDoesNotSupportIIBCModuleInitializer(module, type(IIBCModuleInitializer).interfaceId);
         }
         hostStorage.portCapabilities[portId] = module;
@@ -146,8 +143,7 @@ contract IBCModuleManager is Context, IBCHost, IIBCModuleManager {
                 return true;
             }
         }
-        return lookupUpgradableModuleUnchecked(portId, channelId).canTransitionToFlushComplete(
-            portId, channelId, upgradeSequence, _msgSender()
-        );
+        return lookupUpgradableModuleUnchecked(portId, channelId)
+            .canTransitionToFlushComplete(portId, channelId, upgradeSequence, _msgSender());
     }
 }

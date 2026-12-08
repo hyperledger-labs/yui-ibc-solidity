@@ -4,9 +4,7 @@ pragma solidity ^0.8.20;
 import {Height} from "../../proto/Client.sol";
 import {IIBCClient} from "../02-client/IIBCClient.sol";
 import {IIBCConnection} from "../03-connection/IIBCConnection.sol";
-import {
-    IIBCChannelHandshake, IIBCChannelPacketSendRecv, IIBCChannelPacketTimeout
-} from "../04-channel/IIBCChannel.sol";
+import {IIBCChannelHandshake, IIBCChannelPacketSendRecv, IIBCChannelPacketTimeout} from "../04-channel/IIBCChannel.sol";
 import {
     IIBCChannelUpgrade,
     IIBCChannelUpgradeInitTryAck,
@@ -69,7 +67,8 @@ abstract contract IBCClientConnectionChannelHandler is
         if (
             address(ibcClient_) == address(0) || address(ibcConnection_) == address(0)
                 || address(ibcChannelHandshake_) == address(0) || address(ibcChannelPacketSendRecv_) == address(0)
-                || address(ibcChannelPacketTimeout_) == address(0) || address(ibcChannelUpgradeInitTryAck_) == address(0)
+                || address(ibcChannelPacketTimeout_) == address(0)
+                || address(ibcChannelUpgradeInitTryAck_) == address(0)
                 || address(ibcChannelUpgradeConfirmOpenTimeoutCancel_) == address(0)
         ) {
             revert("invalid address");

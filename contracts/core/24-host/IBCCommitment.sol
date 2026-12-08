@@ -48,8 +48,9 @@ library IBCCommitment {
         string calldata channelId,
         uint64 sequence
     ) internal pure returns (bytes memory) {
-        return
-            abi.encodePacked("acks/ports/", portId, "/channels/", channelId, "/sequences/", Strings.toString(sequence));
+        return abi.encodePacked(
+            "acks/ports/", portId, "/channels/", channelId, "/sequences/", Strings.toString(sequence)
+        );
     }
 
     function packetReceiptCommitmentPathCalldata(string calldata portId, string calldata channelId, uint64 sequence)
@@ -57,9 +58,10 @@ library IBCCommitment {
         pure
         returns (bytes memory)
     {
-        return abi.encodePacked(
-            "receipts/ports/", portId, "/channels/", channelId, "/sequences/", Strings.toString(sequence)
-        );
+        return
+            abi.encodePacked(
+                "receipts/ports/", portId, "/channels/", channelId, "/sequences/", Strings.toString(sequence)
+            );
     }
 
     function nextSequenceRecvCommitmentPath(string memory portId, string memory channelId)

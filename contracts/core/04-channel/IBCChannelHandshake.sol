@@ -40,11 +40,9 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
                 msg_.channel.connection_hops[0], connection.versions.length
             );
         }
-        if (
-            !IBCConnectionLib.verifySupportedFeature(
+        if (!IBCConnectionLib.verifySupportedFeature(
                 connection.versions[0], IBCChannelLib.toString(msg_.channel.ordering)
-            )
-        ) {
+            )) {
             revert IBCChannelConnectionFeatureNotSupported(msg_.channel.ordering);
         }
         if (msg_.channel.state != Channel.State.STATE_INIT) {
@@ -62,16 +60,17 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         initializeSequences(msg_.portId, channelId);
         emit GeneratedChannelIdentifier(channelId);
 
-        (address module, string memory version) = lookupModuleByPort(msg_.portId).onChanOpenInit(
-            IIBCModuleInitializer.MsgOnChanOpenInit({
-                order: msg_.channel.ordering,
-                connectionHops: msg_.channel.connection_hops,
-                portId: msg_.portId,
-                channelId: channelId,
-                counterparty: msg_.channel.counterparty,
-                version: msg_.channel.version
-            })
-        );
+        (address module, string memory version) = lookupModuleByPort(msg_.portId)
+            .onChanOpenInit(
+                IIBCModuleInitializer.MsgOnChanOpenInit({
+                    order: msg_.channel.ordering,
+                    connectionHops: msg_.channel.connection_hops,
+                    portId: msg_.portId,
+                    channelId: channelId,
+                    counterparty: msg_.channel.counterparty,
+                    version: msg_.channel.version
+                })
+            );
         claimChannelCapability(msg_.portId, channelId, module);
         writeChannel(
             msg_.portId,
@@ -105,11 +104,9 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
                 msg_.channel.connection_hops[0], connection.versions.length
             );
         }
-        if (
-            !IBCConnectionLib.verifySupportedFeature(
+        if (!IBCConnectionLib.verifySupportedFeature(
                 connection.versions[0], IBCChannelLib.toString(msg_.channel.ordering)
-            )
-        ) {
+            )) {
             revert IBCChannelConnectionFeatureNotSupported(msg_.channel.ordering);
         }
         if (msg_.channel.state != Channel.State.STATE_TRYOPEN) {
@@ -141,16 +138,17 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         initializeSequences(msg_.portId, channelId);
         emit GeneratedChannelIdentifier(channelId);
 
-        (address module, string memory version) = lookupModuleByPort(msg_.portId).onChanOpenTry(
-            IIBCModuleInitializer.MsgOnChanOpenTry({
-                order: msg_.channel.ordering,
-                connectionHops: msg_.channel.connection_hops,
-                portId: msg_.portId,
-                channelId: channelId,
-                counterparty: msg_.channel.counterparty,
-                counterpartyVersion: msg_.counterpartyVersion
-            })
-        );
+        (address module, string memory version) = lookupModuleByPort(msg_.portId)
+            .onChanOpenTry(
+                IIBCModuleInitializer.MsgOnChanOpenTry({
+                    order: msg_.channel.ordering,
+                    connectionHops: msg_.channel.connection_hops,
+                    portId: msg_.portId,
+                    channelId: channelId,
+                    counterparty: msg_.channel.counterparty,
+                    counterpartyVersion: msg_.counterpartyVersion
+                })
+            );
         claimChannelCapability(msg_.portId, channelId, module);
         writeChannel(
             msg_.portId,
@@ -197,13 +195,12 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         channel.version = msg_.counterpartyVersion;
         channel.counterparty.channel_id = msg_.counterpartyChannelId;
         updateChannelCommitment(msg_.portId, msg_.channelId);
-        lookupModuleByChannel(msg_.portId, msg_.channelId).onChanOpenAck(
-            IIBCModule.MsgOnChanOpenAck({
-                portId: msg_.portId,
-                channelId: msg_.channelId,
-                counterpartyVersion: msg_.counterpartyVersion
-            })
-        );
+        lookupModuleByChannel(msg_.portId, msg_.channelId)
+            .onChanOpenAck(
+                IIBCModule.MsgOnChanOpenAck({
+                    portId: msg_.portId, channelId: msg_.channelId, counterpartyVersion: msg_.counterpartyVersion
+                })
+            );
     }
 
     /**
@@ -233,9 +230,8 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         );
         channel.state = Channel.State.STATE_OPEN;
         updateChannelCommitment(msg_.portId, msg_.channelId);
-        lookupModuleByChannel(msg_.portId, msg_.channelId).onChanOpenConfirm(
-            IIBCModule.MsgOnChanOpenConfirm({portId: msg_.portId, channelId: msg_.channelId})
-        );
+        lookupModuleByChannel(msg_.portId, msg_.channelId)
+            .onChanOpenConfirm(IIBCModule.MsgOnChanOpenConfirm({portId: msg_.portId, channelId: msg_.channelId}));
     }
 
     /**
@@ -254,9 +250,8 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         }
         channel.state = Channel.State.STATE_CLOSED;
         updateChannelCommitment(msg_.portId, msg_.channelId);
-        lookupModuleByChannel(msg_.portId, msg_.channelId).onChanCloseInit(
-            IIBCModule.MsgOnChanCloseInit({portId: msg_.portId, channelId: msg_.channelId})
-        );
+        lookupModuleByChannel(msg_.portId, msg_.channelId)
+            .onChanCloseInit(IIBCModule.MsgOnChanCloseInit({portId: msg_.portId, channelId: msg_.channelId}));
     }
 
     /**
@@ -294,9 +289,8 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         );
         channel.state = Channel.State.STATE_CLOSED;
         updateChannelCommitment(msg_.portId, msg_.channelId);
-        lookupModuleByChannel(msg_.portId, msg_.channelId).onChanCloseConfirm(
-            IIBCModule.MsgOnChanCloseConfirm({portId: msg_.portId, channelId: msg_.channelId})
-        );
+        lookupModuleByChannel(msg_.portId, msg_.channelId)
+            .onChanCloseConfirm(IIBCModule.MsgOnChanCloseConfirm({portId: msg_.portId, channelId: msg_.channelId}));
     }
 
     // ------------- Private functions ------------------- //
@@ -361,18 +355,17 @@ contract IBCChannelHandshake is IBCModuleManager, IIBCChannelHandshake, IIBCChan
         bytes memory channelBytes
     ) private {
         // slither-disable-start reentrancy-no-eth
-        if (
-            checkAndGetClient(connection.client_id).verifyMembership(
-                connection.client_id,
-                height,
-                0,
-                0,
-                proof,
-                connection.counterparty.prefix.key_prefix,
-                IBCCommitment.channelPath(portId, channelId),
-                channelBytes
-            )
-        ) {
+        if (checkAndGetClient(connection.client_id)
+                .verifyMembership(
+                    connection.client_id,
+                    height,
+                    0,
+                    0,
+                    proof,
+                    connection.counterparty.prefix.key_prefix,
+                    IBCCommitment.channelPath(portId, channelId),
+                    channelBytes
+                )) {
             // slither-disable-end reentrancy-no-eth
             return;
         }
