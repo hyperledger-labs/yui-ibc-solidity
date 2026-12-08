@@ -210,11 +210,24 @@ contract TestICS04Packet is
 
             {
                 // cannot send expired packet
-                uint64 timeoutTimestamp = getTimestamp(client, clientId, 0);
-                vm.expectRevert();
-                mockApp.sendPacket(
-                    IBCMockLib.MOCK_PACKET_DATA, channelInfo.portId, channelInfo.channelId, H(0), timeoutTimestamp
-                );
+                uint64 latestTimestamp = getTimestamp(client, clientId, 0);
+                uint64[2] memory timeoutTimestamps = [latestTimestamp, latestTimestamp - 1];
+                for (uint256 j = 0; j < timeoutTimestamps.length; j++) {
+                    vm.expectRevert(
+                        abi.encodeWithSelector(
+                            IIBCChannelErrors.IBCChannelPastPacketTimeoutTimestamp.selector,
+                            timeoutTimestamps[j],
+                            latestTimestamp
+                        )
+                    );
+                    mockApp.sendPacket(
+                        IBCMockLib.MOCK_PACKET_DATA,
+                        channelInfo.portId,
+                        channelInfo.channelId,
+                        H(0),
+                        timeoutTimestamps[j]
+                    );
+                }
             }
 
             {
