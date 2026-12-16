@@ -161,8 +161,7 @@ library ICS20Lib {
      */
     function timeout(uint64 revisionNumber, uint64 revisionHeight) internal pure returns (Timeout memory) {
         return Timeout({
-            height: Height.Data({revision_number: revisionNumber, revision_height: revisionHeight}),
-            timestampNanos: 0
+            height: Height.Data({revision_number: revisionNumber, revision_height: revisionHeight}), timestampNanos: 0
         });
     }
 

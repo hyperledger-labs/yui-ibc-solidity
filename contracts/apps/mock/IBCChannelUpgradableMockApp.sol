@@ -34,13 +34,12 @@ contract IBCChannelUpgradableMockApp is IBCMockApp, IBCChannelUpgradableModuleBa
         Timeout.Data calldata timeout
     ) public virtual returns (uint64) {
         proposeUpgrade(portId, channelId, proposedUpgradeFields, timeout);
-        return IIBCHandler(ibcHandler).channelUpgradeInit(
-            IIBCChannelUpgradeBase.MsgChannelUpgradeInit({
-                portId: portId,
-                channelId: channelId,
-                proposedUpgradeFields: proposedUpgradeFields
-            })
-        );
+        return IIBCHandler(ibcHandler)
+            .channelUpgradeInit(
+                IIBCChannelUpgradeBase.MsgChannelUpgradeInit({
+                    portId: portId, channelId: channelId, proposedUpgradeFields: proposedUpgradeFields
+                })
+            );
     }
 
     function _isAuthorizedUpgrader(string calldata, string calldata, address msgSender)
