@@ -104,15 +104,15 @@ contract TestICS03Version is ICS03TestHelper {
             counterpartyVersions[0].features[2] = "UNORDERED-zk";
             counterpartyVersions[1] =
                 Version.Data({identifier: IBCConnectionLib.defaultIBCVersion().identifier, features: new string[](0)});
-            vm.expectRevert();
-            IBCConnectionLib.pickVersion(supportedVersions, counterpartyVersions);
+            vm.expectRevert(IIBCConnectionErrors.IBCConnectionNoMatchingVersionFound.selector);
+            this.pickVersion(supportedVersions, counterpartyVersions);
         }
         // "empty counterparty versions"
         {
             Version.Data[] memory supportedVersions = getConnectionVersions();
             Version.Data[] memory counterpartyVersions = new Version.Data[](0);
-            vm.expectRevert();
-            IBCConnectionLib.pickVersion(supportedVersions, counterpartyVersions);
+            vm.expectRevert(IIBCConnectionErrors.IBCConnectionNoMatchingVersionFound.selector);
+            this.pickVersion(supportedVersions, counterpartyVersions);
         }
         // "non-matching counterparty versions"
         {
@@ -120,8 +120,8 @@ contract TestICS03Version is ICS03TestHelper {
             Version.Data[] memory counterpartyVersions = new Version.Data[](2);
             counterpartyVersions[0] = Version.Data({identifier: "2.0.0", features: new string[](0)});
             counterpartyVersions[1] = Version.Data({identifier: "", features: new string[](0)});
-            vm.expectRevert();
-            IBCConnectionLib.pickVersion(supportedVersions, counterpartyVersions);
+            vm.expectRevert(IIBCConnectionErrors.IBCConnectionNoMatchingVersionFound.selector);
+            this.pickVersion(supportedVersions, counterpartyVersions);
         }
         // "non-matching counterparty versions (uses ordered channels only) contained in supported versions (uses unordered channels only)"
         {
@@ -133,8 +133,8 @@ contract TestICS03Version is ICS03TestHelper {
             counterpartyVersions[0] =
                 Version.Data({identifier: IBCConnectionLib.defaultIBCVersion().identifier, features: new string[](1)});
             counterpartyVersions[0].features[0] = "ORDER_ORDERED";
-            vm.expectRevert();
-            IBCConnectionLib.pickVersion(supportedVersions, counterpartyVersions);
+            vm.expectRevert(IIBCConnectionErrors.IBCConnectionNoMatchingVersionFound.selector);
+            this.pickVersion(supportedVersions, counterpartyVersions);
         }
     }
 
@@ -272,5 +272,14 @@ contract TestICS03Version is ICS03TestHelper {
                 assertEq(testVersions[i].features[j], vs[i].features[j]);
             }
         }
+    }
+
+    /// @dev External wrapper so that `vm.expectRevert` can observe reverts from the internal library function
+    function pickVersion(Version.Data[] memory supportedVersions, Version.Data[] memory counterpartyVersions)
+        external
+        pure
+        returns (Version.Data memory)
+    {
+        return IBCConnectionLib.pickVersion(supportedVersions, counterpartyVersions);
     }
 }
