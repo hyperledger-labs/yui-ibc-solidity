@@ -25,6 +25,8 @@ single_line_statement_blocks = "preserve"
 override_spacing = false
 wrap_comments = false
 ignore = [
+    # Audited code: keep the source text as audited.
+    "./contracts/core/**/*.sol",
     "./contracts/proto/**/*.sol",
     "./tests/**/*.sol",
 ]
